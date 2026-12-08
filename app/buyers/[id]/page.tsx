@@ -3,8 +3,29 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import GradeBadge from "@/components/GradeBadge";
 import PageHeader from "@/components/PageHeader";
+import ReviewForm from "@/components/ReviewForm";
 import { getBuyer } from "@/lib/buyers";
-import { int, pct, usd } from "@/lib/format";
+import { int, kst, pct, usd } from "@/lib/format";
+import { getReviews } from "@/lib/reviews";
+
+export const dynamic = "force-dynamic";
+
+// 확인 기록 상태 배지: 색 + 글자
+const STATUS_STYLE: Record<string, string> = {
+  "확인 필요": "border-warn text-warn",
+  "확인 완료": "border-accent text-accent",
+  보류: "border-line text-muted",
+};
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center rounded border px-1.5 text-sm font-semibold ${STATUS_STYLE[status] ?? "border-line text-muted"}`}
+    >
+      {status}
+    </span>
+  );
+}
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -18,6 +39,7 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
   const buyer = await getBuyer(id);
   if (!buyer) notFound();
+  const reviews = await getReviews(buyer.id);
 
   const cells: { label: string; value: ReactNode; num?: boolean }[] = [
     { label: "나라", value: buyer.countryKo },
@@ -71,6 +93,30 @@ export default async function Page({ params }: Props) {
           <p className="text-muted">표시할 신호가 없습니다.</p>
         )}
         <p className="text-sm text-muted">이 신호들은 확인해 볼 이유이지, 연체의 원인이라는 뜻은 아닙니다.</p>
+      </section>
+
+      <section aria-labelledby="reviews" className="space-y-3">
+        <h2 id="reviews" className="text-lg font-bold text-ink">
+          확인 기록
+        </h2>
+        <ReviewForm buyerId={buyer.id} />
+        {reviews.length > 0 ? (
+          <ul className="divide-y divide-line rounded-lg border border-line">
+            {reviews.map((r) => (
+              <li key={r.id} className="space-y-1 p-3">
+                <div className="flex items-start gap-2">
+                  <StatusBadge status={r.status} />
+                  <p className="whitespace-pre-line text-ink">{r.memo}</p>
+                </div>
+                <p className="num text-sm text-muted">
+                  {r.reviewer} · {kst(r.createdAt)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">아직 확인 기록이 없습니다</p>
+        )}
       </section>
 
       <Link href="/buyers" className="inline-flex min-h-11 items-center rounded-md border border-line px-4 text-accent">

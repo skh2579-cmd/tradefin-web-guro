@@ -1,7 +1,7 @@
-import data from "@/data/buyers.json";
+import { db } from "@/lib/db";
 
-// 바이어 데이터 읽기. 지금은 data/buyers.json을 돌려줄 뿐이지만 async로 둔다 —
-// 5일차에 DB로 바꿀 때 이 두 함수의 속만 바뀐다.
+// 바이어 데이터 읽기 — Supabase DB(Buyer 표)에서 읽는다.
+// 함수 이름 · 인자 · 돌려주는 모양은 4일차(JSON) 때와 같다.
 
 export type Grade = "S" | "A" | "B" | "C";
 
@@ -27,13 +27,11 @@ export type Buyer = {
   signals: string[];
 };
 
-const BUYERS = data as Buyer[];
-
 export async function getBuyers(): Promise<Buyer[]> {
-  return BUYERS;
+  // DB의 grade 칸은 String — 값은 seed로 넣은 S · A · B · C 그대로라 Grade로 맞춘다
+  return (await db().buyer.findMany({ orderBy: { id: "asc" } })) as Buyer[];
 }
 
 export async function getBuyer(id: string): Promise<Buyer | null> {
-  const key = id.trim().toUpperCase();
-  return BUYERS.find((b) => b.id === key) ?? null;
+  return (await db().buyer.findUnique({ where: { id: id.toUpperCase() } })) as Buyer | null;
 }
