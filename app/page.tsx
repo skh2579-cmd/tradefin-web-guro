@@ -38,7 +38,7 @@ export default async function Home() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="서균호 웹 작업대"
+        title="아하바 웹 작업대"
         asof="2026-09-30 · (가상) 합성 데이터"
         line="바이어 채권 · 등급을 휴대폰에서 보는 사내 웹앱입니다. 쪽은 실습에서 하나씩 더합니다."
       />
